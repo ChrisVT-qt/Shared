@@ -383,7 +383,7 @@ void MediaPlayer::StartDragFrame()
 
     // Current video frame
     QImage frame = GetCurrentFrame();
-    frame.save(filename);
+    QPixmap::fromImage(frame).save(filename);
     Application::DeleteFileOnQuit(filename);
 
     // Create drag
@@ -1906,19 +1906,9 @@ QImage MediaPlayer::GetCurrentFrame() const
 
     // Somewhat of a bug: For certain videos, the frame will have a bogus
     // alpha channel. This seems to appear for P010
+    // Remove alpha channel
+    image = image.convertToFormat(QImage::Format_RGB32);
 
-    // Un-premultiply
-#if 0
-    image = image.convertToFormat(QImage::Format_ARGB32);
-    QImage fixed_image(image.size(), QImage::Format_RGB32);
-    fixed_image.fill(Qt::black);
-    QPainter p(&fixed_image);
-    p.setCompositionMode(QPainter::CompositionMode_Source);
-    p.drawImage(0, 0, image);
-
-    CALL_OUT("");
-    return fixed_image;
-#endif
     CALL_OUT("");
     return image;
 }
